@@ -16,9 +16,9 @@ static const char *const feature_names[KSU_FEATURE_MAX] = {
 // Features forced by boot config. Written only while parsing module params
 // (before kernelsu_init), read-only afterwards.
 static u64 forced_values[KSU_FEATURE_MAX];
-static DECLARE_BITMAP(forced_mask, KSU_FEATURE_MAX);
+static DECLARE_BITMAP(feature_forced_mask, KSU_FEATURE_MAX);
 // Forced features whose value has not been applied successfully yet
-static DECLARE_BITMAP(forced_pending, KSU_FEATURE_MAX);
+static DECLARE_BITMAP(feature_forced_pending, KSU_FEATURE_MAX);
 
 static int parse_feature_id(const char *name, u32 *id)
 {
@@ -79,8 +79,8 @@ static int force_feature_param_set(const char *val, const struct kernel_param *k
         }
 
         forced_values[id] = value;
-        set_bit(id, forced_mask);
-        set_bit(id, forced_pending);
+        set_bit(id, feature_forced_mask);
+        set_bit(id, feature_forced_pending);
         pr_info("feature: %s (id=%u) forced to %llu\n", feature_names[id], id, value);
     }
 
@@ -206,7 +206,7 @@ int ksu_set_feature(u32 feature_id, u64 value)
         return -EINVAL;
     }
 
-    if (test_bit(feature_id, forced_mask)) {
+    if (test_bit(feature_id, feature_forced_mask)) {
         pr_warn("feature: feature %u is forced by boot config\n", feature_id);
         return -EPERM;
     }
@@ -239,7 +239,7 @@ out:
 
 bool ksu_feature_is_forced(u32 feature_id)
 {
-    return feature_id < KSU_FEATURE_MAX && test_bit(feature_id, forced_mask);
+    return feature_id < KSU_FEATURE_MAX && test_bit(feature_id, feature_forced_mask);
 }
 
 void ksu_feature_apply_forced(void)
@@ -250,7 +250,7 @@ void ksu_feature_apply_forced(void)
 
     mutex_lock(&feature_mutex);
 
-    for_each_set_bit (id, forced_pending, KSU_FEATURE_MAX) {
+    for_each_set_bit (id, feature_forced_pending, KSU_FEATURE_MAX) {
         handler = feature_handlers[id];
         if (!handler || !handler->set_handler) {
             continue;
@@ -262,7 +262,7 @@ void ksu_feature_apply_forced(void)
             continue;
         }
 
-        clear_bit(id, forced_pending);
+        clear_bit(id, feature_forced_pending);
         pr_info("feature: applied forced %s=%llu\n", feature_names[id], forced_values[id]);
     }
 
