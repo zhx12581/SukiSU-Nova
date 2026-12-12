@@ -124,6 +124,7 @@
 #include "feature/sulog.c"
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 10, 0)
 #include "feature/selinux_hide.c"
+#include "feature/avc_spoof.c"
 #endif
 #include "feature/shell_su_adb_only.c"
 #include "feature/mount_hide.c"
@@ -197,6 +198,7 @@ int __init kernelsu_init(void)
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 10, 0)
     ksu_selinux_hide_init();
+    ksu_avc_spoof_init();
 #endif
 
     ksu_kernel_umount_init();

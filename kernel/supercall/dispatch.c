@@ -91,6 +91,7 @@ static int do_report_event(void __user *arg)
             boot_complete_lock = true;
             pr_info("boot_complete triggered\n");
             on_boot_completed();
+            ksu_avc_spoof_late_init();
 #ifdef CONFIG_KSU_SUSFS
             susfs_start_sdcard_monitor_fn();
 #endif
