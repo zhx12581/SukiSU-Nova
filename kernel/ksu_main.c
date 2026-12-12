@@ -40,6 +40,7 @@
 #include "feature/selinux_hide.h"
 #endif
 #include "feature/shell_su_adb_only.h"
+#include "feature/avc_spoof.h"
 #include "runtime/ksud.h"
 #include "sulog/event.h"
 #include "sulog/fd.h"
